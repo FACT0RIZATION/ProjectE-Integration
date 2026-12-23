@@ -149,7 +149,7 @@ public class PluginNuclearCraftOverhauled extends APEIPlugin {
                 boolean hasFluidOutput = false;
 
                 for (IItemIngredient item : item_outputs) {
-                    if (item == null || item.isEmpty()) {
+                    if (item == null) {
                         continue;
                     }
                     if (item instanceof IChanceItemIngredient && ((IChanceItemIngredient) item).getChancePercent() < 100) {
@@ -163,7 +163,7 @@ public class PluginNuclearCraftOverhauled extends APEIPlugin {
                 }
 
                 for (IFluidIngredient fluid : fluid_outputs) {
-                    if (fluid == null || fluid.isEmpty()) {
+                    if (fluid == null) {
                         continue;
                     }
                     if (fluid instanceof IChanceFluidIngredient && ((IChanceFluidIngredient) fluid).getChancePercent() < 100) {

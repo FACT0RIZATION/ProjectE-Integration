@@ -27,18 +27,20 @@ import com.tagnumelite.projecteintegration.api.plugin.APEIPlugin;
 import com.tagnumelite.projecteintegration.api.plugin.PEIPlugin;
 import net.minecraft.item.ItemStack;
 import team.chisel.api.carving.CarvingUtils;
+import team.chisel.api.carving.ICarvingGroup;
+import team.chisel.api.carving.ICarvingRegistry;
 import team.chisel.api.carving.ICarvingVariation;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @PEIPlugin("chisel")
 public class PluginChisel extends APEIPlugin {
     @Override
     public void setup() {
-        assert CarvingUtils.getChiselRegistry() != null;
-        for (String group : CarvingUtils.getChiselRegistry().getSortedGroupNames()) {
+        ICarvingRegistry registry = CarvingUtils.getChiselRegistry();
+        if (registry == null) return;
+        for (String group : registry.getSortedGroupNames()) {
             addMapper(new GroupMapper(group));
         }
     }
@@ -53,10 +55,21 @@ public class PluginChisel extends APEIPlugin {
 
         @Override
         public void setup() {
-            assert CarvingUtils.getChiselRegistry() != null;
-            List<ICarvingVariation> variations = Objects.requireNonNull(CarvingUtils.getChiselRegistry().getGroup(group)).getVariations();
+            ICarvingRegistry registry = CarvingUtils.getChiselRegistry();
+            if (registry == null) return;
+            ICarvingGroup variationGroup = registry.getGroup(group);
+            if (variationGroup == null) return;
+            List<ICarvingVariation> variations = variationGroup.getVariations();
+            if (variations == null || variations.size() < 2) return;
             ArrayList<ItemStack> variants = new ArrayList<>(variations.size());
-            variations.forEach(iCarvingVariation -> variants.add(iCarvingVariation.getStack()));
+            for (ICarvingVariation variation : variations) {
+                if (variation == null) continue;
+                ItemStack stack = variation.getStack();
+                if (stack != null && !stack.isEmpty()) {
+                    variants.add(stack);
+                }
+            }
+            if (variants.size() < 2) return;
             ItemStack primary_item = variants.remove(0);
             for (ItemStack variation : variants) {
                 addRecipe(variation, primary_item);

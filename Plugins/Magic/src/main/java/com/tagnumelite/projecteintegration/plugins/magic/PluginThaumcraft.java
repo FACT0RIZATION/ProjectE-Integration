@@ -121,7 +121,8 @@ public class PluginThaumcraft extends APEIPlugin {
         @Override
         public void setup() {
             for (IArcaneRecipe recipe : ARCANE_RECIPES) {
-                addRecipe(recipe.getRecipeOutput(), recipe.getIngredients(), recipe.getCrystals());
+                IRecipe iRecipe = (IRecipe) recipe;
+                addRecipe(iRecipe.getRecipeOutput(), iRecipe.getIngredients(), recipe.getCrystals());
             }
 
             ARCANE_RECIPES.clear();

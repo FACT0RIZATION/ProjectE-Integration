@@ -23,9 +23,15 @@ package com.tagnumelite.projecteintegration.plugins.tech;
 
 import com.brandon3055.draconicevolution.DEFeatures;
 import com.brandon3055.draconicevolution.api.fusioncrafting.FusionRecipeAPI;
+import com.brandon3055.draconicevolution.api.fusioncrafting.IFusionRecipe;
+import com.tagnumelite.projecteintegration.api.PEIApi;
 import com.tagnumelite.projecteintegration.api.mappers.PEIMapper;
 import com.tagnumelite.projecteintegration.api.plugin.APEIPlugin;
 import com.tagnumelite.projecteintegration.api.plugin.PEIPlugin;
+import net.minecraft.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @PEIPlugin("draconicevolution")
 public class PluginDraconicEvolution extends APEIPlugin {
@@ -45,7 +51,30 @@ public class PluginDraconicEvolution extends APEIPlugin {
 
         @Override
         public void setup() {
-            FusionRecipeAPI.getRecipes().forEach(r -> addRecipe(r.getRecipeOutput(null), r.getRecipeIngredients()));
+            for (IFusionRecipe r : FusionRecipeAPI.getRecipes()) {
+                if (r == null) {
+                    continue;
+                }
+                try {
+                    ItemStack catalyst = r.getRecipeCatalyst();
+                    ItemStack safeCatalyst = catalyst != null ? catalyst : ItemStack.EMPTY;
+                    ItemStack output = r.getRecipeOutput(safeCatalyst);
+                    if (output == null || output.isEmpty()) {
+                        continue;
+                    }
+                    List<Object> ingredients = new ArrayList<>();
+                    if (!safeCatalyst.isEmpty()) {
+                        ingredients.add(safeCatalyst);
+                    }
+                    List<Object> recipeIngredients = r.getRecipeIngredients();
+                    if (recipeIngredients != null) {
+                        ingredients.addAll(recipeIngredients);
+                    }
+                    addRecipe(output, ingredients);
+                } catch (Exception e) {
+                    PEIApi.LOGGER.warn("Skipping Draconic Evolution fusion recipe due to error: {}", e.toString());
+                }
+            }
         }
     }
 }

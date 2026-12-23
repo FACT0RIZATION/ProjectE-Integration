@@ -109,7 +109,12 @@ public class PluginIndustrialCraft extends APEIPlugin {
 
         @Override
         public void setup() {
-            manager.getRecipes();
+            try {
+                manager.getRecipes();
+            } catch (UnsupportedOperationException e) {
+                PEIApi.LOGGER.warn("IC2 MachineMapper '{}' does not support getRecipes(), skipping: {}", name, e.getMessage());
+                return;
+            }
         }
     }
 

@@ -21,8 +21,11 @@
  */
 package com.tagnumelite.projecteintegration.api.utils;
 
+import com.tagnumelite.projecteintegration.api.PEIApi;
 import com.tagnumelite.projecteintegration.api.plugin.OnlyIf;
 import net.minecraftforge.fml.common.ModContainer;
+import net.minecraftforge.fml.common.versioning.InvalidVersionSpecificationException;
+import net.minecraftforge.fml.common.versioning.VersionRange;
 
 /**
  * The class that contains the logic for {@link OnlyIf}
@@ -38,6 +41,62 @@ public final class ApplyOnlyIf {
      * @return A boolean that denotes whether modContainer is to specification of onlyIf
      */
     public static boolean apply(OnlyIf onlyIf, ModContainer modContainer) {
+        if (onlyIf == null || modContainer == null) {
+            return true;
+        }
+
+        String modVersion = modContainer.getVersion();
+        if (modVersion == null) {
+            return false;
+        }
+
+        String startsWith = onlyIf.versionStartsWith();
+        if (startsWith != null && !startsWith.isEmpty()) {
+            boolean invert = startsWith.startsWith("!");
+            String prefix = invert ? startsWith.substring(1) : startsWith;
+            boolean matches = modVersion.startsWith(prefix);
+            if (invert == matches) {
+                return false;
+            }
+        }
+
+        String endsWith = onlyIf.versionEndsWith();
+        if (endsWith != null && !endsWith.isEmpty()) {
+            boolean invert = endsWith.startsWith("!");
+            String suffix = invert ? endsWith.substring(1) : endsWith;
+            boolean matches = modVersion.endsWith(suffix);
+            if (invert == matches) {
+                return false;
+            }
+        }
+
+        String versionSpec = onlyIf.version();
+        if (versionSpec != null && !versionSpec.isEmpty()) {
+            String normalized = normalizeVersionSpec(versionSpec);
+            try {
+                VersionRange range = VersionRange.createFromVersionSpec(normalized);
+                if (!range.containsVersion(modContainer.getProcessedVersion())) {
+                    return false;
+                }
+            } catch (InvalidVersionSpecificationException e) {
+                PEIApi.LOGGER.warn("Invalid @OnlyIf version range '{}' (normalized '{}') for mod '{}': {}",
+                    versionSpec, normalized, modContainer.getModId(), e.getMessage());
+                return false;
+            }
+        }
+
         return true;
+    }
+
+    private static String normalizeVersionSpec(String spec) {
+        String trimmed = spec.trim();
+        if ((trimmed.startsWith("[") || trimmed.startsWith("("))
+            && !(trimmed.endsWith("]") || trimmed.endsWith(")"))) {
+            if (!trimmed.contains(",")) {
+                return trimmed + ",)";
+            }
+            return trimmed + ")";
+        }
+        return trimmed;
     }
 }

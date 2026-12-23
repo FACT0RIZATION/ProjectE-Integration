@@ -96,14 +96,22 @@ public class PluginImmersiveEngineering extends APEIPlugin {
                 PEIApi.LOGGER.warn("Invalid IE '{}' MultiBlock Recipe", name);
                 return;
             }
-            // Below from RefineryMapper causes null pointer exceptions, find out why
-            List<Object> item_inputs = recipe.getItemInputs().stream().map(PluginImmersiveEngineering::convertIngredientStack).collect(Collectors.toList());
+            List<?> rawItemInputs = recipe.getItemInputs();
+            List<Object> item_inputs = rawItemInputs == null
+                ? new ArrayList<>()
+                : rawItemInputs.stream()
+                    .filter(i -> i != null)
+                    .map(i -> convertIngredientStack((IngredientStack) i))
+                    .collect(Collectors.toList());
+
+            List<?> fluid_inputs = recipe.getFluidInputs();
+            if (fluid_inputs == null) fluid_inputs = new ArrayList<>();
 
             ArrayList<Object> outputs = new ArrayList<>();
             if (recipe.getItemOutputs() != null) outputs.addAll(recipe.getItemOutputs());
             if (recipe.getFluidOutputs() != null) outputs.addAll(recipe.getFluidOutputs());
 
-            addRecipe(outputs, item_inputs, recipe.getFluidInputs());
+            addRecipe(outputs, item_inputs, fluid_inputs);
         }
     }
 

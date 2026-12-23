@@ -32,12 +32,45 @@ import com.tagnumelite.projecteintegration.api.mappers.PEIMapper;
 import com.tagnumelite.projecteintegration.api.plugin.APEIPlugin;
 import com.tagnumelite.projecteintegration.api.plugin.PEIPlugin;
 import moze_intel.projecte.emc.IngredientMap;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 
+import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 @PEIPlugin("extendedcrafting")
 public class PluginExtendedCrafting extends APEIPlugin {
+    private static Collection<?> getRecipesReflectively(Object manager) {
+        if (manager == null) {
+            return Collections.emptyList();
+        }
+        try {
+            Method method = manager.getClass().getMethod("getRecipes");
+            Object result = method.invoke(manager);
+            if (result instanceof Collection) {
+                return (Collection<?>) result;
+            }
+        } catch (Throwable t) {
+            PEIApi.LOGGER.warn("Failed to read recipes reflectively from {}: {}", manager.getClass().getName(), t.toString());
+        }
+        return Collections.emptyList();
+    }
+
+    private static Object invokeNoArgReflectively(Object target, String methodName) {
+        if (target == null) {
+            return null;
+        }
+        try {
+            Method method = target.getClass().getMethod(methodName);
+            return method.invoke(target);
+        } catch (Throwable t) {
+            PEIApi.LOGGER.warn("Failed to invoke {}() on {}: {}", methodName, target.getClass().getName(), t.toString());
+            return null;
+        }
+    }
+
     @Override
     public void setup() {
         addMapper(new ECCompressorMapper());
@@ -53,17 +86,32 @@ public class PluginExtendedCrafting extends APEIPlugin {
 
         @Override
         public void setup() {
-            for (CompressorRecipe recipe : CompressorRecipeManager.getInstance().getRecipes()) {
+            for (Object obj : getRecipesReflectively(CompressorRecipeManager.getInstance())) {
+                if (!(obj instanceof CompressorRecipe)) {
+                    continue;
+                }
+                CompressorRecipe recipe = (CompressorRecipe) obj;
                 IngredientMap<Object> ingredients = new IngredientMap<>();
-                Object input = recipe.getInput();
+                Object input = invokeNoArgReflectively(recipe, "getInput");
+                if (input == null) {
+                    continue;
+                }
                 if (input instanceof List) {
                     ingredients.addIngredient(PEIApi.getList((List<?>) input), recipe.getInputCount());
                 } else {
-                    ingredients.addIngredient(recipe.getInput(), recipe.getInputCount());
+                    ingredients.addIngredient(input, recipe.getInputCount());
                 }
 
                 if (recipe.consumeCatalyst()) {
-                    ingredients.addIngredient(recipe.getCatalyst(), recipe.getCatalyst().getCount());
+                    Object catalyst = invokeNoArgReflectively(recipe, "getCatalyst");
+                    if (catalyst instanceof ItemStack) {
+                        ItemStack stack = (ItemStack) catalyst;
+                        if (!stack.isEmpty()) {
+                            ingredients.addIngredient(stack, stack.getCount());
+                        }
+                    } else if (catalyst != null) {
+                        ingredients.addIngredient(catalyst, 1);
+                    }
                 }
 
                 addConversion(recipe.getOutput(), ingredients.getMap());
@@ -78,7 +126,11 @@ public class PluginExtendedCrafting extends APEIPlugin {
 
         @Override
         public void setup() {
-            for (CombinationRecipe recipe : CombinationRecipeManager.getInstance().getRecipes()) {
+            for (Object obj : getRecipesReflectively(CombinationRecipeManager.getInstance())) {
+                if (!(obj instanceof CombinationRecipe)) {
+                    continue;
+                }
+                CombinationRecipe recipe = (CombinationRecipe) obj;
                 addRecipe(recipe.getOutput(), recipe.getInput(), recipe.getPedestalItems().toArray());
             }
         }
@@ -91,8 +143,10 @@ public class PluginExtendedCrafting extends APEIPlugin {
 
         @Override
         public void setup() {
-            for (Object recipe : TableRecipeManager.getInstance().getRecipes()) {
-                addRecipe((IRecipe) recipe);
+            for (Object recipe : getRecipesReflectively(TableRecipeManager.getInstance())) {
+                if (recipe instanceof IRecipe) {
+                    addRecipe((IRecipe) recipe);
+                }
             }
         }
     }
@@ -104,8 +158,10 @@ public class PluginExtendedCrafting extends APEIPlugin {
 
         @Override
         public void setup() {
-            for (Object recipe : EnderCrafterRecipeManager.getInstance().getRecipes()) {
-                addRecipe((IRecipe) recipe);
+            for (Object recipe : getRecipesReflectively(EnderCrafterRecipeManager.getInstance())) {
+                if (recipe instanceof IRecipe) {
+                    addRecipe((IRecipe) recipe);
+                }
             }
         }
     }

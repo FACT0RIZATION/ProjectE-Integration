@@ -44,6 +44,7 @@ import moze_intel.projecte.api.ProjectEAPI;
 import moze_intel.projecte.api.proxy.IConversionProxy;
 import moze_intel.projecte.emc.IngredientMap;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import java.util.ArrayList;
@@ -433,8 +434,11 @@ public class PluginMekanism extends APEIPlugin {
         public void setup() {
             for (Gas gas : GasRegistry.getRegisteredGasses()) {
                 if (gas.hasFluid() && GAS_MAP.containsKey(gas)) {
-                    addConversion(new GasStack(gas, 1), ImmutableMap.of(gas.getFluid(), 1));
-                    addConversion(new FluidStack(gas.getFluid(), 1), ImmutableMap.of(GAS_MAP.get(gas), 1));
+                    Fluid fluid = gas.getFluid();
+                    if (fluid != null) {
+                        addConversion(new GasStack(gas, 1), ImmutableMap.of(new FluidStack(fluid, 1), 1));
+                        addConversion(new FluidStack(fluid, 1), ImmutableMap.of(GAS_MAP.get(gas), 1));
+                    }
                 }
             }
         }

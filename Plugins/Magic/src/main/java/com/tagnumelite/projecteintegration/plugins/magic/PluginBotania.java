@@ -82,30 +82,50 @@ public class PluginBotania extends APEIPlugin {
         }
 
         private static Object getStackFromBlockState(IBlockState state) {
+            if (state == null) {
+                return null;
+            }
             Block block = state.getBlock();
             Fluid fluid = FluidRegistry.lookupFluidForBlock(block);
-            if (fluid == null) {
-                return new ItemStack(state.getBlock(), 1, state.getBlock().getMetaFromState(state));
-            } else {
+            if (fluid != null) {
                 return new FluidStack(fluid, BUCKET_VOLUME);
             }
+            ItemStack stack = new ItemStack(block, 1, block.getMetaFromState(state));
+            return stack.isEmpty() ? null : stack;
         }
 
         private static Object castInput(Object input) {
-            if (input instanceof IBlockState)
+            if (input instanceof IBlockState) {
                 return getStackFromBlockState((IBlockState) input);
-            else
-                return input;
+            }
+            if (input instanceof Block) {
+                Block block = (Block) input;
+                Fluid fluid = FluidRegistry.lookupFluidForBlock(block);
+                if (fluid != null) {
+                    return new FluidStack(fluid, BUCKET_VOLUME);
+                }
+                ItemStack stack = new ItemStack(block);
+                return stack.isEmpty() ? null : stack;
+            }
+            return input;
         }
 
         @Override
         public void setup() {
             for (RecipePureDaisy recipe : BotaniaAPI.pureDaisyRecipes) {
                 Object output = getStackFromBlockState(recipe.getOutputState());
-                if (output instanceof ItemStack)
-                    addRecipe((ItemStack) output, castInput(recipe.getInput()));
-                else
-                    addRecipe((FluidStack) output, castInput(recipe.getInput()));
+                Object input = castInput(recipe.getInput());
+                if (output == null || input == null) {
+                    continue;
+                }
+                if (output instanceof ItemStack) {
+                    ItemStack stack = (ItemStack) output;
+                    if (!stack.isEmpty()) {
+                        addRecipe(stack, input);
+                    }
+                } else if (output instanceof FluidStack) {
+                    addRecipe((FluidStack) output, input);
+                }
             }
         }
     }

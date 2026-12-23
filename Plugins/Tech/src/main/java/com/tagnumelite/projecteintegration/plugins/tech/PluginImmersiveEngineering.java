@@ -137,14 +137,24 @@ public class PluginImmersiveEngineering extends APEIPlugin {
         }
     }
 
-    private static class MetalPressMapper extends MultiBlockRecipeMapper {
+    private static class MetalPressMapper extends PEIMapper {
         public MetalPressMapper() {
             super("Metal Press");
         }
 
         @Override
         public void setup() {
-            MetalPressRecipe.recipeList.values().forEach(this::addRecipe);
+            for (MetalPressRecipe recipe : MetalPressRecipe.recipeList.values()) {
+                if (recipe == null || recipe.output == null || recipe.output.isEmpty() || recipe.input == null) {
+                    continue;
+                }
+                Object convertedInput = convertIngredientStack(recipe.input);
+                if (convertedInput == null) {
+                    continue;
+                }
+                // Deliberately exclude recipe.mold (non-consumed catalyst mold)
+                addRecipe(recipe.output, convertedInput);
+            }
         }
     }
 

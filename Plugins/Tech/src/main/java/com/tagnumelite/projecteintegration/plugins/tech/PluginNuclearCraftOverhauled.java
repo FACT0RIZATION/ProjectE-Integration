@@ -30,9 +30,13 @@ import moze_intel.projecte.emc.IngredientMap;
 import nc.recipe.AbstractRecipeHandler;
 import nc.recipe.IRecipe;
 import nc.recipe.NCRecipes;
+import nc.recipe.ingredient.IChanceFluidIngredient;
+import nc.recipe.ingredient.IChanceItemIngredient;
 import nc.recipe.ingredient.IFluidIngredient;
 import nc.recipe.ingredient.IIngredient;
 import nc.recipe.ingredient.IItemIngredient;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -141,12 +145,45 @@ public class PluginNuclearCraftOverhauled extends APEIPlugin {
                 }
 
                 ArrayList<Object> output = new ArrayList<>();
-                item_outputs.forEach(item -> {
-                    output.addAll(item.getOutputStackList());
-                });
-                fluid_outputs.forEach(fluid -> {
-                    output.addAll(fluid.getOutputStackList());
-                });
+                boolean hasItemOutput = false;
+                boolean hasFluidOutput = false;
+
+                for (IItemIngredient item : item_outputs) {
+                    if (item == null || item.isEmpty()) {
+                        continue;
+                    }
+                    if (item instanceof IChanceItemIngredient && ((IChanceItemIngredient) item).getChancePercent() < 100) {
+                        continue;
+                    }
+                    ItemStack stack = item.getStack();
+                    if (stack != null && !stack.isEmpty()) {
+                        output.add(stack.copy());
+                        hasItemOutput = true;
+                    }
+                }
+
+                for (IFluidIngredient fluid : fluid_outputs) {
+                    if (fluid == null || fluid.isEmpty()) {
+                        continue;
+                    }
+                    if (fluid instanceof IChanceFluidIngredient && ((IChanceFluidIngredient) fluid).getChancePercent() < 100) {
+                        continue;
+                    }
+                    FluidStack fluidStack = fluid.getStack();
+                    if (fluidStack != null && fluidStack.amount > 0) {
+                        output.add(fluidStack.copy());
+                        hasFluidOutput = true;
+                    }
+                }
+
+                if (output.isEmpty()) {
+                    continue;
+                }
+
+                // Skip mixed item+fluid multi-outputs where stack counts and mB are incommensurable
+                if (hasItemOutput && hasFluidOutput) {
+                    continue;
+                }
 
                 addConversion(output, ingredients.getMap());
             }

@@ -77,7 +77,14 @@ public class PluginTConstruct extends APEIPlugin {
             for (ICastingRecipe iRecipe : recipes) {
                 if (iRecipe instanceof CastingRecipe) {
                     CastingRecipe recipe = (CastingRecipe) iRecipe;
-                    addRecipe(recipe.getResult(), recipe.getFluid(), recipe.consumesCast() ? new InputList<>(recipe.cast.getInputs()) : null);
+                    if (recipe.getResult() == null || recipe.getResult().isEmpty() || recipe.getFluid() == null || recipe.getFluid().amount <= 0) {
+                        continue;
+                    }
+                    if (recipe.consumesCast() && recipe.cast != null && recipe.cast.getInputs() != null && !recipe.cast.getInputs().isEmpty()) {
+                        addRecipe(recipe.getResult(), recipe.getFluid(), new InputList<>(recipe.cast.getInputs()));
+                    } else {
+                        addRecipe(recipe.getResult(), recipe.getFluid());
+                    }
                 }
             }
         }
@@ -106,7 +113,12 @@ public class PluginTConstruct extends APEIPlugin {
 
         @Override
         public void setup() {
-            TinkerRegistry.getAllMeltingRecipies().forEach(r -> addRecipe(r.getResult(), new InputList<>(r.input.getInputs())));
+            TinkerRegistry.getAllMeltingRecipies().forEach(r -> {
+                if (r == null || r.getResult() == null || r.getResult().amount <= 0 || r.input == null || r.input.getInputs() == null || r.input.getInputs().isEmpty()) {
+                    return;
+                }
+                addRecipe(r.getResult(), new InputList<>(r.input.getInputs()));
+            });
         }
     }
 }

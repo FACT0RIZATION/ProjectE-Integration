@@ -21,7 +21,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew build --no-daemon --stacktrace
+        run: ./gradlew build reobfJar --no-daemon --stacktrace
 
       - name: Upload Jar
         if: success()

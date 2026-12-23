@@ -34,14 +34,35 @@ import com.tagnumelite.projecteintegration.api.plugin.PEIPlugin;
 import moze_intel.projecte.emc.IngredientMap;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
+import net.minecraft.item.crafting.Ingredient;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
 @PEIPlugin("extendedcrafting")
 public class PluginExtendedCrafting extends APEIPlugin {
+    private static Object unwrapIngredient(Object obj) {
+        if (obj instanceof Ingredient) {
+            ItemStack[] matching = ((Ingredient) obj).getMatchingStacks();
+            List<ItemStack> stacks = new ArrayList<>();
+            if (matching != null) {
+                for (ItemStack stack : matching) {
+                    if (stack != null && !stack.isEmpty()) {
+                        stacks.add(stack);
+                    }
+                }
+            }
+            return stacks.isEmpty() ? null : PEIApi.getList(stacks);
+        }
+        if (obj instanceof List) {
+            return PEIApi.getList((List<?>) obj);
+        }
+        return obj;
+    }
+
     private static Collection<?> getRecipesReflectively(Object manager) {
         if (manager == null) {
             return Collections.emptyList();
@@ -93,14 +114,11 @@ public class PluginExtendedCrafting extends APEIPlugin {
                 CompressorRecipe recipe = (CompressorRecipe) obj;
                 IngredientMap<Object> ingredients = new IngredientMap<>();
                 Object input = invokeNoArgReflectively(recipe, "getInput");
-                if (input == null) {
+                Object convertedInput = unwrapIngredient(input);
+                if (convertedInput == null) {
                     continue;
                 }
-                if (input instanceof List) {
-                    ingredients.addIngredient(PEIApi.getList((List<?>) input), recipe.getInputCount());
-                } else {
-                    ingredients.addIngredient(input, recipe.getInputCount());
-                }
+                ingredients.addIngredient(convertedInput, recipe.getInputCount());
 
                 if (recipe.consumeCatalyst()) {
                     Object catalyst = invokeNoArgReflectively(recipe, "getCatalyst");
@@ -110,7 +128,10 @@ public class PluginExtendedCrafting extends APEIPlugin {
                             ingredients.addIngredient(stack, stack.getCount());
                         }
                     } else if (catalyst != null) {
-                        ingredients.addIngredient(catalyst, 1);
+                        Object convertedCatalyst = unwrapIngredient(catalyst);
+                        if (convertedCatalyst != null) {
+                            ingredients.addIngredient(convertedCatalyst, 1);
+                        }
                     }
                 }
 

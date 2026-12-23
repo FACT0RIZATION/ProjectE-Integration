@@ -34,21 +34,28 @@ import nc.recipe.ingredient.IFluidIngredient;
 import nc.recipe.ingredient.IIngredient;
 import nc.recipe.ingredient.IItemIngredient;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 @PEIPlugin("nuclearcraft")
 @OnlyIf(versionStartsWith = "2o.")
 public class PluginNuclearCraftOverhauled extends APEIPlugin {
-    private void addHandlerMapper(String fieldName, Supplier<AbstractRecipeHandler<? extends IRecipe>> supplier) {
+    @SuppressWarnings("unchecked")
+    private void addHandlerMapper(String fieldName) {
         try {
-            AbstractRecipeHandler<? extends IRecipe> handler = supplier.get();
-            if (handler == null) {
+            Field field = NCRecipes.class.getField(fieldName);
+            Object value = field.get(null);
+            if (value == null) {
                 PEIApi.LOGGER.warn("NuclearCraft Overhauled recipe handler '{}' is null, skipping.", fieldName);
                 return;
             }
-            addMapper(new AbstractRecipeMapper(handler));
+            if (!(value instanceof AbstractRecipeHandler)) {
+                PEIApi.LOGGER.warn("NuclearCraft Overhauled field '{}' is not an AbstractRecipeHandler ({}), skipping.",
+                    fieldName, value.getClass().getName());
+                return;
+            }
+            addMapper(new AbstractRecipeMapper((AbstractRecipeHandler<? extends IRecipe>) value));
         } catch (Throwable t) {
             PEIApi.LOGGER.warn("Skipping NuclearCraft Overhauled recipe handler '{}': {}", fieldName, t.toString());
         }
@@ -56,42 +63,42 @@ public class PluginNuclearCraftOverhauled extends APEIPlugin {
 
     @Override
     public void setup() {
-        addHandlerMapper("manufactory", () -> NCRecipes.manufactory);
-        addHandlerMapper("separator", () -> NCRecipes.separator);
-        addHandlerMapper("decay_hastener", () -> NCRecipes.decay_hastener);
-        addHandlerMapper("fuel_reprocessor", () -> NCRecipes.fuel_reprocessor);
-        addHandlerMapper("alloy_furnace", () -> NCRecipes.alloy_furnace);
-        addHandlerMapper("infuser", () -> NCRecipes.infuser);
-        addHandlerMapper("melter", () -> NCRecipes.melter);
-        addHandlerMapper("supercooler", () -> NCRecipes.supercooler);
-        addHandlerMapper("electrolyzer", () -> NCRecipes.electrolyzer);
-        addHandlerMapper("assembler", () -> NCRecipes.assembler);
-        addHandlerMapper("ingot_former", () -> NCRecipes.ingot_former);
-        addHandlerMapper("pressurizer", () -> NCRecipes.pressurizer);
-        addHandlerMapper("chemical_reactor", () -> NCRecipes.chemical_reactor);
-        addHandlerMapper("salt_mixer", () -> NCRecipes.salt_mixer);
-        addHandlerMapper("crystallizer", () -> NCRecipes.crystallizer);
-        addHandlerMapper("enricher", () -> NCRecipes.enricher);
-        addHandlerMapper("extractor", () -> NCRecipes.extractor);
-        addHandlerMapper("centrifuge", () -> NCRecipes.centrifuge);
-        addHandlerMapper("rock_crusher", () -> NCRecipes.rock_crusher);
-        addHandlerMapper("collector", () -> NCRecipes.collector);
-        addHandlerMapper("decay_generator", () -> NCRecipes.decay_generator);
-        addHandlerMapper("fission_moderator", () -> NCRecipes.fission_moderator);
-        addHandlerMapper("fission_reflector", () -> NCRecipes.fission_reflector);
-        addHandlerMapper("fission_irradiator", () -> NCRecipes.fission_irradiator);
-        addHandlerMapper("pebble_fission", () -> NCRecipes.pebble_fission);
-        addHandlerMapper("solid_fission", () -> NCRecipes.solid_fission);
-        addHandlerMapper("fission_heating", () -> NCRecipes.fission_heating);
-        addHandlerMapper("salt_fission", () -> NCRecipes.salt_fission);
-        addHandlerMapper("fusion", () -> NCRecipes.fusion);
-        addHandlerMapper("coolant_heater", () -> NCRecipes.coolant_heater);
-        addHandlerMapper("heat_exchanger", () -> NCRecipes.heat_exchanger);
-        addHandlerMapper("condenser", () -> NCRecipes.condenser);
-        addHandlerMapper("turbine", () -> NCRecipes.turbine);
-        addHandlerMapper("radiation_scrubber", () -> NCRecipes.radiation_scrubber);
-        addHandlerMapper("radiation_block_mutation", () -> NCRecipes.radiation_block_mutation);
-        addHandlerMapper("radiation_block_purification", () -> NCRecipes.radiation_block_purification);
+        addHandlerMapper("manufactory");
+        addHandlerMapper("separator");
+        addHandlerMapper("decay_hastener");
+        addHandlerMapper("fuel_reprocessor");
+        addHandlerMapper("alloy_furnace");
+        addHandlerMapper("infuser");
+        addHandlerMapper("melter");
+        addHandlerMapper("supercooler");
+        addHandlerMapper("electrolyzer");
+        addHandlerMapper("assembler");
+        addHandlerMapper("ingot_former");
+        addHandlerMapper("pressurizer");
+        addHandlerMapper("chemical_reactor");
+        addHandlerMapper("salt_mixer");
+        addHandlerMapper("crystallizer");
+        addHandlerMapper("enricher");
+        addHandlerMapper("extractor");
+        addHandlerMapper("centrifuge");
+        addHandlerMapper("rock_crusher");
+        addHandlerMapper("collector");
+        addHandlerMapper("decay_generator");
+        addHandlerMapper("fission_moderator");
+        addHandlerMapper("fission_reflector");
+        addHandlerMapper("fission_irradiator");
+        addHandlerMapper("pebble_fission");
+        addHandlerMapper("solid_fission");
+        addHandlerMapper("fission_heating");
+        addHandlerMapper("salt_fission");
+        addHandlerMapper("fusion");
+        addHandlerMapper("coolant_heater");
+        addHandlerMapper("heat_exchanger");
+        addHandlerMapper("condenser");
+        addHandlerMapper("turbine");
+        addHandlerMapper("radiation_scrubber");
+        addHandlerMapper("radiation_block_mutation");
+        addHandlerMapper("radiation_block_purification");
     }
 
     private static class AbstractRecipeMapper extends PEIMapper {

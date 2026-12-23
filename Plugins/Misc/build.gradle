@@ -1,11 +1,11 @@
 repositories {
     maven {
         name = "CoFH Maven"
-        url = "http://maven.covers1624.net"
+        url = "https://maven.covers1624.net"
     }
     maven {
         name = 'DVS1 Maven'
-        url = 'http://dvs1.progwml6.com/files/maven'
+        url = 'https://dvs1.progwml6.com/files/maven'
     }
 }
 

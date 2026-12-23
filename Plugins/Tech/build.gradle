@@ -9,15 +9,11 @@ repositories {
     }
     maven {
         name = 'CoFH Maven'
-        url = 'http://maven.covers1624.net'
+        url = 'https://maven.covers1624.net'
     }
     maven {
         name = 'Player'
-        url = 'http://maven.ic2.player.to'
-    }
-    maven {
-        name = 'TTerrag'
-        url = 'https://maven.tterrag.com'
+        url = 'https://maven.ic2.player.to'
     }
 }
 
@@ -71,7 +67,7 @@ dependencies {
         exclude group: 'mezz.jei'
     }
 
-    // TTerrag
-    implementation "com.enderio.core:EnderCore:${mc_version}-${version_endercore}:deobf"
-    implementation fg.deobf("com.enderio:EnderIO:${mc_version}-${version_enderio}", { exclude group: '*' })
+    // CurseMaven (migrated from dead maven.tterrag.com)
+    implementation fg.deobf("curse.maven:endercore-231868:2972849")
+    implementation fg.deobf("curse.maven:ender-io-64578:3328811")
 }

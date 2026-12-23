@@ -1,7 +1,7 @@
 repositories {
     maven {
         name = 'Elytra'
-        url = 'http://repo.elytradev.com'
+        url = 'https://repo.elytradev.com'
     }
 }
 

@@ -49,7 +49,12 @@ public class PluginIndustrialCraft extends APEIPlugin {
         addMapper(new MachineMapper(Recipes.furnace, "Furnace"));
         addMapper(new BasicMachineMapper(Recipes.compressor, "Compressor"));
         addMapper(new BasicMachineMapper(Recipes.extractor, "Extractor"));
-        addMapper(new BasicMachineMapper(Recipes.macerator, "Macerator"));
+        addMapper(new BasicMachineMapper(
+            Recipes.macerator,
+            "Macerator",
+            "Enable mapper for Macerator? Disabled by default to prevent scrap/fertilizer EMC collapse in expert packs such as E2E-E.",
+            true
+        ));
         addMapper(new BasicMachineMapper(Recipes.blastfurnace, "Blast Furnace"));
         addMapper(new BasicMachineMapper(Recipes.blockcutter, "Block Cutter"));
         addMapper(new BasicMachineMapper(Recipes.centrifuge, "Centrifuge"));
@@ -67,7 +72,11 @@ public class PluginIndustrialCraft extends APEIPlugin {
 
     private static class AdvanceRecipeMapper extends PEIMapper {
         public AdvanceRecipeMapper() {
-            super("Advance Recipe");
+            super(
+                "Advance Recipe",
+                "Enable mapper for Advance Recipe? Disabled by default to prevent scrap/fertilizer EMC collapse in expert packs such as E2E-E.",
+                true
+            );
         }
 
         @Override
@@ -85,6 +94,11 @@ public class PluginIndustrialCraft extends APEIPlugin {
 
         public BasicMachineMapper(IBasicMachineRecipeManager manager, String name) {
             super(name);
+            this.manager = manager;
+        }
+
+        public BasicMachineMapper(IBasicMachineRecipeManager manager, String name, String description, boolean disabledByDefault) {
+            super(name, description, disabledByDefault);
             this.manager = manager;
         }
 

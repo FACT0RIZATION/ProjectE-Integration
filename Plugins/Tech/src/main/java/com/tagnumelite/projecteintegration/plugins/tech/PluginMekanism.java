@@ -103,7 +103,11 @@ public class PluginMekanism extends APEIPlugin {
             addMapper(new AdvancedMachineMapper(Recipe.CHEMICAL_INJECTION_CHAMBER));
 
         if (MachineType.PRECISION_SAWMILL.isEnabled())
-            addMapper(new ChanceMachineMapper(Recipe.PRECISION_SAWMILL));
+            addMapper(new ChanceMachineMapper(
+                Recipe.PRECISION_SAWMILL,
+                "Enable mapper for PrecisionSawmill? Disabled by default to prevent exponential EMC collapse in expert packs such as E2E-E.",
+                true
+            ));
 
         if (MachineType.METALLURGIC_INFUSER.isEnabled())
             addMapper(new MetallurgicInfuserMapper());
@@ -174,6 +178,11 @@ public class PluginMekanism extends APEIPlugin {
 
         public ChanceMachineMapper(Recipe<?, ?, ? extends ChanceMachineRecipe<?>> recipe_type) {
             super(recipe_type.getRecipeName());
+            this.recipe_type = recipe_type;
+        }
+
+        public ChanceMachineMapper(Recipe<?, ?, ? extends ChanceMachineRecipe<?>> recipe_type, String description, boolean disabledByDefault) {
+            super(recipe_type.getRecipeName(), description, disabledByDefault);
             this.recipe_type = recipe_type;
         }
 

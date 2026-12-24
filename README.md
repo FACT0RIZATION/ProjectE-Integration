@@ -47,17 +47,36 @@
 
 ### 3. 默认配置变更说明
 
-在 `config/projecteintegration.cfg` 的 `ic2` 分段中，以下两个 Mapper 首次生成时默认改为 `false`（通过仓库现有的 `PEIMapper(..., disabledByDefault = true)` 机制实现，仍保留注册逻辑与配置项）：
+以下 8 个 Mapper 在首次生成 `config/projecteintegration.cfg` 时默认改为 `false`（均沿用仓库现有的 `PEIMapper(..., disabledByDefault = true)` 机制实现，完整保留注册逻辑与配置项）：
 
 ```text
 ic2 {
     B:enable_advance_recipe_mapper=false
     B:enable_macerator_mapper=false
 }
+
+tconstruct {
+    B:enable_alloy_mapper=false
+    B:enable_basin_mapper=false
+    B:enable_melting_mapper=false
+    B:enable_table_mapper=false
+    # enable_drying_mapper 保持默认 true
+}
+
+mekanism {
+    B:enable_precisionsawmill_mapper=false
+}
+
+thermalexpansion {
+    B:enable_insolator_mapper=false
+    # enable_pulverizer_mapper 与 enable_smelter_mapper 保持默认 true
+}
 ```
 
-- **默认关闭原因**：在 E2E-E 等高魔改整合包中，这两个 Mapper 会引入废料/化肥自循环，导致全局染料及衍生组件（如 `aeadditions:storage.component:7` / `1k-ME 气体存储组件`）出现分母 `2594073385365405696` 的 EMC 塌缩。实测关闭后相关 `EMC Exploit` 计数从 `297` 归零。
-- **手动开启方式**：如需恢复，可直接在 `config/projecteintegration.cfg` 的 `ic2` 段将上述项改回 `true` 后重启游戏。
+- **默认关闭原因**：
+  - `ic2`（`Macerator` / `Advance Recipe`）：在 E2E-E 等高魔改整合包中会引入废料/化肥自循环，导致全局染料及衍生组件（如 `aeadditions:storage.component:7` / `1k-ME 气体存储组件`）出现分母 `2594073385365405696` 的 EMC 塌缩。实测关闭后相关 `EMC Exploit` 计数从 `297` 归零。
+  - `tconstruct`（`Alloy` / `Basin` / `Melting` / `Table`）、`mekanism`（`PrecisionSawmill`）、`thermalexpansion`（`Insolator`）：实机完全重启验证默认开启时会导致 `54043195528445952` 等指数级 EMC 塌缩；与上述 IC2 两项一并设为 `false` 后，`debug.log` 中所有分母型 `EMC Exploit` 警告归零。
+- **手动开启方式**：如需恢复任意一项，可直接在 `config/projecteintegration.cfg` 对应分段中将该项改回 `true` 后重启游戏。
 - **重要升级提示**：Forge 不会自动覆盖磁盘上已存在的旧版 `config/projecteintegration.cfg`。已有存档/旧配置的玩家更新 Jar 后，请先**备份并删除旧的 `config/projecteintegration.cfg`** 再启动游戏，才能生成包含最新默认值的配置文件。
 
 ### 4. 已知待排查项（TODO）

@@ -178,7 +178,11 @@ public class PluginThermalExpansion extends APEIPlugin {
 
     private static class InsolatorMapper extends PEIMapper {
         public InsolatorMapper() {
-            super("Insolator");
+            super(
+                "Insolator",
+                "Enable mapper for Insolator? Disabled by default to prevent exponential EMC collapse in expert packs such as E2E-E.",
+                true
+            );
         }
 
         @Override

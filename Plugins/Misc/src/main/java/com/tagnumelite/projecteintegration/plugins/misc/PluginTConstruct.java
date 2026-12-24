@@ -44,7 +44,11 @@ public class PluginTConstruct extends APEIPlugin {
 
     private static class AlloyMapper extends PEIMapper {
         public AlloyMapper() {
-            super("Alloy", "Tinkers Smelter Alloying recipe support");
+            super(
+                "Alloy",
+                "Tinkers Smelter Alloying recipe support. Disabled by default to prevent exponential EMC collapse in expert packs such as E2E-E.",
+                true
+            );
         }
 
         @Override
@@ -57,7 +61,11 @@ public class PluginTConstruct extends APEIPlugin {
         private final CastingType castingType;
 
         public CastingMapper(CastingType castingType) {
-            super(castingType == CastingType.BASIN ? "Basin" : "Table");
+            super(
+                castingType == CastingType.BASIN ? "Basin" : "Table",
+                "Enable mapper for " + (castingType == CastingType.BASIN ? "Basin" : "Table") + "? Disabled by default to prevent exponential EMC collapse in expert packs such as E2E-E.",
+                true
+            );
             this.castingType = castingType;
         }
 
@@ -108,7 +116,11 @@ public class PluginTConstruct extends APEIPlugin {
 
     private static class MeltingMapper extends PEIMapper {
         public MeltingMapper() {
-            super("Melting");
+            super(
+                "Melting",
+                "Enable mapper for Melting? Disabled by default to prevent exponential EMC collapse in expert packs such as E2E-E.",
+                true
+            );
         }
 
         @Override
